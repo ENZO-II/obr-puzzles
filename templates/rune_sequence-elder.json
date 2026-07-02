@@ -1,0 +1,133 @@
+{
+  "id": "rune_sequence-elder",
+  "name": "上古符文阵",
+  "type": "rune_sequence",
+  "families": ["pattern"],
+  "difficulty": "medium",
+  "dc": 14,
+  "theme": {
+    "flavor_name": "{location}的符文封印",
+    "description": "石壁上浮现出{rune_count}枚古老的符文，散发着微弱的{accent_color}光芒。它们围成一圈，似乎需要按某种顺序触碰……符文下方刻着一行小字：'{clue_text}'",
+    "ambient": "ancient_wall",
+    "difficulty_hint": "观察符文之间的连线——有些符文之间有光丝相连，有些则互相排斥。"
+  },
+  "narrative": {
+    "setup": "墙上{rune_count}枚符文依次闪烁了一下，然后黯淡下来。它们是：{rune_list}。石壁底部刻着一行古老的铭文：'{clue_text}'",
+    "twist": "每按错一次，符文的光芒就会更暗一分。当光芒完全熄灭时，封印将永远无法打开。",
+    "reward_discovery": "墙角的壁画描绘了这些符文的正确序列——如果你能解读那段古老的史诗的话。"
+  },
+  "skill_checks": [
+    {
+      "skill": "Arcana",
+      "dc": 14,
+      "effect": "give_hint",
+      "hint_index": 0
+    },
+    {
+      "skill": "History",
+      "dc": 13,
+      "effect": "give_hint",
+      "hint_index": 1
+    },
+    {
+      "skill": "Investigation",
+      "dc": 16,
+      "effect": "reveal_first"
+    }
+  ],
+  "slots": [
+    {
+      "id": "pos_1",
+      "label": "第一符文",
+      "accepts": "rune",
+      "solution": null,
+      "is_trap": false,
+      "wrong_feedback": "符文闪烁了一下，颜色变暗——这不是第一位。",
+      "correct_feedback": "符文亮起稳定的{accent_color}光芒——序列开始了。"
+    },
+    {
+      "id": "pos_2",
+      "label": "第二符文",
+      "accepts": "rune",
+      "solution": null,
+      "is_trap": false,
+      "wrong_feedback": "已经点亮的符文全部熄灭了。顺序不对，从头再来。",
+      "correct_feedback": "第二枚符文应声而亮。两枚符文之间出现了一道光丝。"
+    },
+    {
+      "id": "pos_3",
+      "label": "第三符文",
+      "accepts": "rune",
+      "solution": null,
+      "is_trap": false,
+      "wrong_feedback": "光丝断裂了。前面的符文再次黯淡——从第一个重新开始。",
+      "correct_feedback": "第三枚。光芒已经连成了一个半圆。"
+    },
+    {
+      "id": "pos_4",
+      "label": "第四符文",
+      "accepts": "rune",
+      "solution": null,
+      "is_trap": false,
+      "wrong_feedback": "差一点——但整个序列崩塌了。所有符文恢复到初始状态。",
+      "correct_feedback": "最后一枚符文嵌入序列。四枚符文同时爆发出耀眼的光芒，光丝连成了一个完整的圆——封印解开了。"
+    }
+  ],
+  "item_pool": [],
+  "hints": [
+    {
+      "text": "这{rune_count}枚符文对应着四种元素——火、水、风、土。古老的传统中，它们总是按照创世的顺序排列：先有光与热（火），然后水从虚空中凝聚，风与水共舞，最后大地从混沌中沉降。",
+      "reveal_condition": "skill_arcana_14",
+      "cost": null
+    },
+    {
+      "text": "仔细观察——{rune_1_name}与{rune_4_name}的符文之间有一条若有若无的光丝相连，它们似乎是一头一尾。而{rune_2_name}和{rune_3_name}互相排斥——触碰其中一个时，另一个会微微颤抖。",
+      "reveal_condition": "skill_history_13",
+      "cost": null
+    },
+    {
+      "text": "石壁上的铭文不是装饰——'{clue_text}'——它是序列的钥匙。每个词对应一枚符文。",
+      "reveal_condition": "attempt_3",
+      "cost": "dim_light"
+    },
+    {
+      "text": "已经对了一半——你只需要确认{rune_2_name}和{rune_3_name}谁在前、谁在后。",
+      "reveal_condition": "attempt_4",
+      "cost": "dim_light"
+    }
+  ],
+  "coop": {
+    "min_players": null,
+    "roles": [],
+    "requires_simultaneous": false,
+    "broadcast_mode": "live"
+  },
+  "on_success": {
+    "message": "符文圆环猛然收缩，然后炸开成一片光尘。石壁从中间裂开，露出后面的通道。",
+    "scene_update": "remove_lock",
+    "reward_hint": "光尘并未消散——它们在你手背上留下了一个微小的符文烙印，微微发烫。你获得了某种祝福。"
+  },
+  "on_failure": {
+    "max_attempts": 5,
+    "on_wrong_slot": {
+      "normal": "序列崩塌。所有已点亮的符文恢复初始状态。"
+    },
+    "on_exhaust": {
+      "message": "最后一缕光芒从符文中消散。石壁上的刻痕全部消失，仿佛从未存在过。封印——永固。",
+      "effect": "permanent_lock",
+      "allow_retry": false
+    },
+    "exhaust_items": null
+  },
+  "partial_progress": false,
+  "lifecycle": {
+    "source": "crafted",
+    "verified": false,
+    "verified_at": null,
+    "usage_count": 0,
+    "last_used": null,
+    "promoted_from": null,
+    "version": 1
+  },
+  "tags": ["rune", "sequence", "order", "temple", "arcana", "ancient"]
+}

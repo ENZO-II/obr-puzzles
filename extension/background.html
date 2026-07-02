@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>谜题工具箱 · 后台</title>
+<style>
+  body { margin:0; font-family: sans-serif; }
+</style>
+</head>
+<body>
+<!--
+  露克蕾西娅 · 谜题工具箱 — 后台脚本
+  =============================================
+
+  职责：
+  1. 注册 OBR.tool（DM 的"放置谜题"按钮）
+  2. 监听 OBR.scene.items 点击（玩家点谜题标记 → 打开 popover）
+  3. 管理 OBR.broadcast 通道（谜题状态同步）
+  4. 维护谜题实例生命周期
+
+  此文件在 OBR 扩展加载时作为隐藏 iframe 运行。
+-->
+
+<script type="module">
+import OBR from 'https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3/+esm';
+
+const EXTENSION_ID = 'com.lucrezia.puzzle-toolbox';
+const PUZZLE_MARKER_TYPE = `${EXTENSION_ID}/puzzle-marker`;
+
+/* ─── 初始化 ─── */
+OBR.onReady(async () => {
+  console.log('🌙 露克蕾西娅 · 谜题工具箱 — 后台已就绪');
+
+  // 注册 DM 工具栏按钮
+  await registerDMTool();
+
+  // 监听场景物品点击
+  await listenForPuzzleClicks();
+
+  // 监听谜题状态同步
+  setupBroadcastListeners();
+});
+
+/* ─── DM 工具：放置谜题 ─── */
+async function registerDMTool() {
+  // 检查是否为 DM
+  const role = await OBR.player.getRole();
+  if (role !== 'GM') return;
+
+  await OBR.tool.create({
+    id: `${EXTENSION_ID}/place-puzzle`,
+    icons: [{
+      icon: '🧩',
+      label: '放置谜题',
+      filter: { activeTools: [`${EXTENSION_ID}/place-puzzle`] }
+    }]
+  });
+
+  // 点击地图时：弹窗选谜题 → 放置标记
+  // TODO: 接入 dm-panel.html 选谜题流程
+}
+
+/* ─── 监听谜题标记点击 ─── */
+async function listenForPuzzleClicks() {
+  OBR.scene.items.onChange(async (changes) => {
+    // 检测是否有 puzzle-marker 被选中
+    for (const item of changes.added || []) {
+      if (item.type === PUZZLE_MARKER_TYPE) {
+        console.log('谜题标记已放置:', item.id);
+      }
+    }
+  });
+}
+
+/* ─── Broadcast 同步 ─── */
+function setupBroadcastListeners() {
+  // 谜题状态更新
+  OBR.broadcast.onMessage(`${EXTENSION_ID}/puzzle-state`, (event) => {
+    console.log('谜题状态更新:', event.data);
+  });
+
+  // 谜题解开
+  OBR.broadcast.onMessage(`${EXTENSION_ID}/puzzle-solved`, (event) => {
+    console.log('谜题已解开:', event.data);
+    // TODO: 更新 marker → ✅
+  });
+}
+
+</script>
+</body>
+</html>

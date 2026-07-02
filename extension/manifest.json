@@ -1,0 +1,22 @@
+{
+  "name": "露克蕾西娅 · 谜题工具箱",
+  "version": "0.1.0",
+  "description": "互动谜题系统——为 Owlbear Rodeo 提供 Lore、机关、符文、逻辑门等九种可嵌入谜题",
+  "author": "露克蕾西娅 & 黑卡蒂",
+  "homepage": "",
+  "icon": "",
+  "manifest_version": 1,
+  "action": {
+    "title": "谜题工具箱",
+    "icon": ""
+  },
+  "background_url": "/background.html",
+  "permissions": [
+    "OBR.scene.items",
+    "OBR.broadcast",
+    "OBR.popover",
+    "OBR.room",
+    "OBR.player",
+    "OBR.tool"
+  ]
+}

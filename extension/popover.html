@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>谜题面板</title>
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --card: #16213e;
+    --text: #e0e0e0;
+    --accent: #e2b04a;
+    --success: #5a9e6f;
+    --danger: #c05050;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "PingFang SC", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .puzzle-container {
+    max-width: 480px;
+    width: 100%;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+  }
+  .puzzle-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .puzzle-header h2 {
+    font-size: 1.2rem;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .puzzle-header p {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    line-height: 1.5;
+  }
+  .puzzle-body {
+    /* 子谜题组件填充此区域 */
+  }
+  .placeholder {
+    text-align: center;
+    padding: 40px 20px;
+    opacity: 0.5;
+  }
+  .placeholder .icon {
+    font-size: 3rem;
+    margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="puzzle-container">
+  <div class="puzzle-header">
+    <h2 id="puzzle-title">🧩 谜题工具箱</h2>
+    <p id="puzzle-description">从场景中点击谜题标记来加载谜题……</p>
+  </div>
+  <div class="puzzle-body" id="puzzle-body">
+    <div class="placeholder">
+      <div class="icon">🔮</div>
+      <p>等待谜题加载…</p>
+    </div>
+  </div>
+</div>
+
+<!--
+  露克蕾西娅 · 谜题工具箱 — 玩家面板
+  =============================================
+
+  职责：
+  1. 作为 OBR.popover 内容展示谜题
+  2. 从 URL 参数或 broadcast 获取谜题实例数据
+  3. 根据 puzzle.type 加载对应的谜题组件
+  4. 玩家操作通过 broadcast 同步给所有人
+  5. 解谜成功后通知 background.html 更新场景标记
+
+  谜题组件的加载方式：
+  每个谜题类型对应 puzzles/ 下的一个子目录，
+  包含该类型谜题的渲染逻辑和交互逻辑。
+-->
+
+<script type="module">
+import { loadPuzzle } from './shared/puzzle-engine.js';
+
+// 从 URL 参数获取谜题数据
+const params = new URLSearchParams(window.location.search);
+const puzzleData = params.get('puzzle');
+
+if (puzzleData) {
+  try {
+    const puzzle = JSON.parse(decodeURIComponent(puzzleData));
+    document.getElementById('puzzle-title').textContent = puzzle.theme?.flavor_name || '谜题';
+    document.getElementById('puzzle-description').textContent = puzzle.narrative?.setup || '';
+
+    // 加载对应类型的谜题组件
+    await loadPuzzle(puzzle, document.getElementById('puzzle-body'));
+  } catch (err) {
+    document.getElementById('puzzle-body').innerHTML =
+      `<div class="placeholder"><p style="color:var(--danger);">谜题加载失败: ${err.message}</p></div>`;
+  }
+}
+</script>
+
+</body>
+</html>

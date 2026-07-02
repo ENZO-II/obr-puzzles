@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>符文序列 · 组件测试</title>
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --card: #16213e;
+    --text: #e0e0e0;
+    --accent: #e2b04a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "PingFang SC", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .test-container {
+    max-width: 500px;
+    width: 100%;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+  }
+  .test-header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .test-header h2 { font-size: 1.1rem; color: var(--accent); }
+  .test-header p { font-size: 0.8rem; opacity: 0.7; margin-top: 4px; }
+  .test-controls {
+    display: flex; gap: 8px; justify-content: center; margin-top: 16px;
+    padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  button {
+    padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.05); color: var(--text);
+    cursor: pointer; font-family: inherit; font-size: 0.85rem;
+  }
+  button:hover { background: rgba(226,176,74,0.15); border-color: var(--accent); }
+  .log { font-size: 0.72rem; opacity: 0.5; text-align: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="test-container">
+  <div class="test-header">
+    <h2 id="puzzle-title">🔮 加载中…</h2>
+    <p id="puzzle-desc"></p>
+  </div>
+  <div id="puzzle-body" style="position:relative; min-height:200px;"></div>
+  <div class="test-controls">
+    <button id="btn-reset">🔄 重新加载</button>
+    <button id="btn-new">🎲 换一个谜题</button>
+  </div>
+  <div class="log" id="log"></div>
+</div>
+
+<script type="module">
+import { loadPuzzle } from './shared/puzzle-engine.js';
+
+// 模拟谜题引擎返回的实例数据
+async function fetchMockPuzzle() {
+  try {
+    const r = await fetch('http://127.0.0.1:7755/api/puzzles/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'rune_sequence',
+        difficulty: 'medium',
+        theme_hint: '精灵遗迹',
+        narrative_seed: '藤蔓缠绕的石壁上，古老的符文若隐若现。'
+      })
+    });
+    return (await r.json()).instance;
+  } catch {
+    // 引擎不可用时使用硬编码测试数据
+    return {
+      id: 'test-rune-001',
+      type: 'rune_sequence',
+      theme: { flavor_name: '精灵遗迹的符文封印', description: '石壁上浮现出4枚古老的符文……' },
+      slots: [
+        { id: 'pos_1', label: '第一符文', solution: { rune_id: 'rune_fire', rune_name: '焰之符文', element: '火', shape: '△' } },
+        { id: 'pos_2', label: '第二符文', solution: { rune_id: 'rune_water', rune_name: '涟之符文', element: '水', shape: '≈' } },
+        { id: 'pos_3', label: '第三符文', solution: { rune_id: 'rune_wind', rune_name: '岚之符文', element: '风', shape: '◎' } },
+        { id: 'pos_4', label: '第四符文', solution: { rune_id: 'rune_earth', rune_name: '岩之符文', element: '土', shape: '□' } },
+      ],
+      on_success: { message: '符文圆环猛然收缩，石壁裂开，露出后面的通道。' },
+      on_failure: { max_attempts: 5, on_exhaust: { message: '最后一缕光芒消散。封印永固。' } },
+    };
+  }
+}
+
+async function render() {
+  const puzzle = await fetchMockPuzzle();
+  document.getElementById('puzzle-title').textContent = puzzle.theme?.flavor_name || '符文序列';
+  document.getElementById('puzzle-desc').textContent = puzzle.theme?.description || '';
+  document.getElementById('log').textContent = `ID: ${puzzle.id} | 符文: ${puzzle.slots?.length || 0} 枚 | 加载时间: ${new Date().toLocaleTimeString()}`;
+
+  const body = document.getElementById('puzzle-body');
+  body.innerHTML = '';
+  await loadPuzzle(puzzle, body);
+}
+
+// 初始加载
+render();
+
+// 按钮事件
+document.getElementById('btn-reset').addEventListener('click', () => {
+  document.getElementById('puzzle-body').innerHTML = '';
+  render();
+});
+
+document.getElementById('btn-new').addEventListener('click', async () => {
+  // 强制引擎生成一个新的
+  document.getElementById('puzzle-body').innerHTML = '<div style="text-align:center;padding:40px;opacity:0.5;">🎲 生成新谜题…</div>';
+  setTimeout(async () => {
+    document.getElementById('puzzle-body').innerHTML = '';
+    await render();
+  }, 300);
+});
+</script>
+
+</body>
+</html>

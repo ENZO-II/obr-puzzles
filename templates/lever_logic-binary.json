@@ -1,0 +1,152 @@
+{
+  "id": "lever_logic-binary",
+  "name": "二进制机关",
+  "type": "lever_logic",
+  "families": ["mechanism", "pattern"],
+  "difficulty": "medium",
+  "dc": 15,
+  "theme": {
+    "flavor_name": "{location}的机关墙",
+    "description": "墙上镶嵌着{lever_count}根铜质拉杆，每根都可以向上或向下拨动。拉杆下方刻着一行古语：'{clue_text}'。所有拉杆的末端通过铜管连接着一扇厚重的石门——正确的组合才能让它开启。",
+    "ambient": "mechanical_wall",
+    "difficulty_hint": "拉杆顶端有细小的刻痕——似乎是在记录某些尝试组合的结果。"
+  },
+  "narrative": {
+    "setup": "面前是一面布满铜管的机关墙。{lever_count}根拉杆整齐排列，每根目前都处于向下的位置。铜管最终汇聚到一扇石门的锁芯中。旁边满是灰尘的地面上有前人留下的手印——有人尝试过，失败了。",
+    "twist": "如果在尝试中触发了特定数量的错误组合，铜管会突然升温——整个房间弥漫着烧焦的铜味，门后的机关可能永远卡死。",
+    "reward_discovery": "正确组合的拉杆通过铜管传导着微弱的震动——如果你把耳朵贴近墙面，能隐约听到它们发出的不同音高。"
+  },
+  "skill_checks": [
+    {
+      "skill": "Investigation",
+      "dc": 14,
+      "effect": "give_hint",
+      "hint_index": 0
+    },
+    {
+      "skill": "Perception",
+      "dc": 15,
+      "effect": "give_hint",
+      "hint_index": 1
+    },
+    {
+      "skill": "Thieves' Tools",
+      "dc": 16,
+      "effect": "reveal_lever",
+      "amount": 2
+    }
+  ],
+  "slots": [
+    {
+      "id": "lever_1",
+      "label": "拉杆 ①",
+      "accepts": "lever",
+      "solution": null,
+      "is_trap": false,
+      "wrong_feedback": "拉杆①的位置似乎不对……",
+      "correct_feedback": "拉杆①的铜管传来一声清脆的回响——这个位置是对的。"
+    },
+    {
+      "id": "lever_2",
+      "label": "拉杆 ②",
+      "accepts": "lever",
+      "solution": null,
+      "is_trap": false,
+      "wrong_feedback": "拉杆②在微微震动——它不在正确的位置上。",
+      "correct_feedback": "拉杆②的铜管也发出了悦耳的共鸣。"
+    },
+    {
+      "id": "lever_3",
+      "label": "拉杆 ③",
+      "accepts": "lever",
+      "solution": null,
+      "is_trap": false,
+      "wrong_feedback": "拉杆③的铜管毫无反应。",
+      "correct_feedback": "第三根拉杆到位。连续三声共鸣——你离答案越来越近了。"
+    },
+    {
+      "id": "lever_4",
+      "label": "拉杆 ④",
+      "accepts": "lever",
+      "solution": null,
+      "is_trap": false,
+      "wrong_feedback": "拉杆④的铜管在颤抖——不是这个方向。",
+      "correct_feedback": "拉杆④的铜管发出了最低沉的回响。"
+    },
+    {
+      "id": "lever_5",
+      "label": "拉杆 ⑤",
+      "accepts": "lever",
+      "solution": null,
+      "is_trap": false,
+      "wrong_feedback": "拉杆⑤——不对。铜管里传来不祥的嘶嘶声。",
+      "correct_feedback": "第五根！铜管开始微微发光——最后一步了。"
+    },
+    {
+      "id": "lever_6",
+      "label": "拉杆 ⑥",
+      "accepts": "lever",
+      "solution": null,
+      "is_trap": false,
+      "wrong_feedback": "第六根拉杆没有共鸣——差一点。",
+      "correct_feedback": "最后一根。所有铜管同时发出光芒——门锁开始转动。"
+    }
+  ],
+  "item_pool": [],
+  "hints": [
+    {
+      "text": "你发现墙面上有几道浅浅的刻痕计算——之前的人似乎在尝试一种二进制计数法。{lever_1_pos}、{lever_3_pos}、{lever_4_pos}——这三根的记录旁边打着✓。",
+      "reveal_condition": "skill_investigation_14",
+      "cost": null
+    },
+    {
+      "text": "铜管的粗细不同。粗管对应着需要向上拨的拉杆，细管对应向下的。你数了数——粗管恰好有{correct_up_count}根。",
+      "reveal_condition": "skill_perception_15",
+      "cost": null
+    },
+    {
+      "text": "石门上方有一幅褪色的壁画。画中六位矮人工匠站成一排——第一、第四、第五位举着铁锤（向上），其余三位垂手而立。",
+      "reveal_condition": "attempt_3",
+      "cost": "heat_warning"
+    },
+    {
+      "text": "你已经对了{correct_count_hint}根。铜管的热度在告诉你——错得越少，它就越凉。",
+      "reveal_condition": "attempt_4",
+      "cost": "heat_warning"
+    }
+  ],
+  "coop": {
+    "min_players": null,
+    "roles": [],
+    "requires_simultaneous": false,
+    "broadcast_mode": "live"
+  },
+  "on_success": {
+    "message": "铜管中爆发出和谐的共鸣——六根拉杆同时锁死在正确的位置。石门上的锁芯旋转了三圈，厚重的石壁向两侧滑开。",
+    "scene_update": "remove_lock",
+    "reward_hint": "门后的空气中弥漫着古老的铜锈味——以及金币的光芒。"
+  },
+  "on_failure": {
+    "max_attempts": 5,
+    "on_wrong_slot": {
+      "normal": "每按压一次铜制按钮，错误的拉杆就会微微升温。如果热量太高，铜管会焊死。"
+    },
+    "on_exhaust": {
+      "message": "铜管已经烫得无法触碰。随着一声刺耳的金属嘶鸣，所有拉杆焊死在了当前的位置。门——永远关上了。",
+      "effect": "permanent_lock",
+      "allow_retry": false
+    },
+    "exhaust_items": null
+  },
+  "partial_progress": true,
+  "lifecycle": {
+    "source": "crafted",
+    "verified": false,
+    "verified_at": null,
+    "usage_count": 0,
+    "last_used": null,
+    "promoted_from": null,
+    "version": 1
+  },
+  "tags": ["lever", "binary", "logic", "mechanical", "dwarven", "pattern"]
+}

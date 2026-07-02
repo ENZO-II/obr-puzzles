@@ -1,0 +1,135 @@
+{
+  "id": "lore_slab-deity",
+  "name": "神祇石板",
+  "type": "lore_slab",
+  "families": ["lore", "item"],
+  "difficulty": "medium",
+  "dc": 15,
+  "theme": {
+    "flavor_name": "{deity}的试炼石板",
+    "description": "一块古老的石板嵌在墙壁中，上面刻着{deity}的圣徽——{holy_symbol}。圣徽下方有三个凹槽，每个凹槽的形状对应一种徽记。石板旁散落着几枚小徽章，似乎是前人留下——或者陷阱。",
+    "ambient": "ancient_stone",
+    "difficulty_hint": "对{deity}的信仰了解越多，这石板就越不像陷阱……"
+  },
+  "narrative": {
+    "setup": "石板上刻着{deity}的圣徽——{holy_symbol}。三个凹槽静静等待。地上散落着{pool_size}枚徽记，有的崭新，有的覆满灰尘。",
+    "twist": "其中一个凹槽被设下了{deity}的诅咒——如果放入错误的徽记，它会灼烧冒犯者的手，同时消耗掉那枚徽记。",
+    "reward_discovery": "石板背面刻着古老的铭文：'{deity}的试炼不为阻挡，只为筛选。'"
+  },
+  "skill_checks": [
+    {
+      "skill": "Religion",
+      "dc": 13,
+      "effect": "give_hint",
+      "hint_index": 0
+    },
+    {
+      "skill": "History",
+      "dc": 14,
+      "effect": "exclude_wrong",
+      "amount": 2
+    },
+    {
+      "skill": "Investigation",
+      "dc": 16,
+      "effect": "reduce_dc",
+      "amount": 3
+    }
+  ],
+  "slots": [
+    {
+      "id": "slot_1",
+      "label": "左凹槽",
+      "accepts": "token",
+      "solution": null,
+      "is_trap": false,
+      "wrong_feedback": "徽记无法嵌入——凹槽的形状与它不符。",
+      "correct_feedback": "徽记完美嵌入凹槽，一道{accent_color}的微光从石板纹路中流过。"
+    },
+    {
+      "id": "slot_2",
+      "label": "正中凹槽",
+      "accepts": "token",
+      "solution": null,
+      "is_trap": false,
+      "wrong_feedback": "凹槽排斥着这枚徽记，它根本放不进去。",
+      "correct_feedback": "第二枚徽记嵌入。石板开始发出低沉的嗡鸣。"
+    },
+    {
+      "id": "slot_3",
+      "label": "右凹槽",
+      "accepts": "token",
+      "solution": null,
+      "is_trap": true,
+      "trap_effect": {
+        "type": "curse",
+        "damage": "1d6 radiant",
+        "save": "Wisdom DC 14 halves",
+        "message": "剧烈的灼痛从指尖窜上手臂！{deity}的怒火不是凡人可以轻慢的。"
+      },
+      "wrong_feedback": "手指刚触到凹槽边缘，一股灼热的力量就将你弹开——这绝不是正确的徽记。",
+      "correct_feedback": "最后一枚徽记嵌入。三个凹槽同时亮起，石板从中间无声地裂开。"
+    }
+  ],
+  "item_pool": [
+    {"id": "token_1", "label": "银月徽记",   "correct_for": "slot_1"},
+    {"id": "token_2", "label": "星光徽记",   "correct_for": "slot_2"},
+    {"id": "token_3", "label": "旅者之杖",   "correct_for": "slot_3"},
+    {"id": "token_4", "label": "暗影之心",   "is_trap_bait": true},
+    {"id": "token_5", "label": "破碎王冠",   "is_decoy": true},
+    {"id": "token_6", "label": "荆棘之环",   "is_decoy": true},
+    {"id": "token_7", "label": "古旧钥匙",   "is_decoy": true}
+  ],
+  "hints": [
+    {
+      "text": "{deity}的三样圣物——{correct_item_1}、{correct_item_2}、{correct_item_3}——每一个真正的信徒都能认出它们。",
+      "reveal_condition": "skill_religion_13",
+      "cost": null
+    },
+    {
+      "text": "石板周围的地面上，有近期被移动过的痕迹——有人在你之前来过，并且放错了至少一枚徽记。那个凹槽的边缘被烧焦了。",
+      "reveal_condition": "skill_investigation_16",
+      "cost": null
+    },
+    {
+      "text": "{trap_bait_label}看起来格外诱人——但{deity}的典籍中从未提过祂与此物有关。越是完美的陷阱，越像正确答案。",
+      "reveal_condition": "attempt_3",
+      "cost": "trigger_trap"
+    }
+  ],
+  "coop": {
+    "min_players": null,
+    "roles": [],
+    "requires_simultaneous": false,
+    "broadcast_mode": "live"
+  },
+  "on_success": {
+    "message": "三枚徽记同时亮起。石板从中间无声地裂开，露出向下的阶梯。{deity}的试炼——通过。",
+    "scene_update": "remove_lock",
+    "reward_hint": "阶梯尽头传来淡淡的熏香——以及金币碰撞的回声。"
+  },
+  "on_failure": {
+    "max_attempts": 6,
+    "on_wrong_slot": {
+      "trapped": "触发陷阱凹槽的诅咒",
+      "normal": "徽记没有反应——但它在接触凹槽的瞬间化为灰尘，无法再次使用"
+    },
+    "on_exhaust": {
+      "message": "最后一枚徽记也化为了尘埃。石板上的圣徽渐渐暗淡，最终完全消失。这条路——永远封死了。",
+      "effect": "permanent_lock",
+      "allow_retry": false
+    },
+    "exhaust_items": "如果所有可用的正确徽记都被消耗或放错，石板将永远封死。玩家需要另寻出路。"
+  },
+  "partial_progress": true,
+  "lifecycle": {
+    "source": "crafted",
+    "verified": false,
+    "verified_at": null,
+    "usage_count": 0,
+    "last_used": null,
+    "promoted_from": null,
+    "version": 1
+  },
+  "tags": ["deity", "symbol", "deduction", "trap", "temple", "religious"]
+}

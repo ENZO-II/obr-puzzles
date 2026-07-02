@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DM 谜题面板</title>
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --card: #16213e;
+    --text: #e0e0e0;
+    --accent: #e2b04a;
+    --muted: #888;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "PingFang SC", sans-serif;
+    padding: 20px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 1.3rem; color: var(--accent); margin-bottom: 20px; }
+  .section {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .section h2 { font-size: 1rem; margin-bottom: 12px; }
+  .puzzle-types {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .puzzle-type-btn {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .puzzle-type-btn:hover {
+    background: rgba(226,176,74,0.1);
+    border-color: var(--accent);
+  }
+  .puzzle-type-btn .emoji { font-size: 1.2rem; }
+  .puzzle-type-btn .name { font-weight: 600; display: block; margin: 4px 0; }
+  .puzzle-type-btn .desc { font-size: 0.72rem; opacity: 0.6; }
+  .placeholder { text-align: center; padding: 40px; opacity: 0.5; }
+</style>
+</head>
+<body>
+
+<h1>🌙 谜题工具箱 · DM 面板</h1>
+
+<div class="section">
+  <h2>📋 谜题类型</h2>
+  <div class="puzzle-types" id="puzzle-types">
+    <!-- 由 JS 渲染 -->
+  </div>
+</div>
+
+<div class="section">
+  <h2>📚 模板库</h2>
+  <div class="placeholder">
+    <p>模板库连接中…</p>
+    <small>需要本机谜题引擎运行在 :7755</small>
+  </div>
+</div>
+
+<div class="section">
+  <h2>🔧 生成设置</h2>
+  <div class="placeholder">
+    <p>选择一个谜题类型后在此处调整参数</p>
+  </div>
+</div>
+
+<!--
+  露克蕾西娅 · 谜题工具箱 — DM 面板
+  =============================================
+
+  职责：
+  1. 展示可用谜题类型
+  2. 访问本机谜题引擎 (:7755) 生成谜题实例
+  3. 预览、测试、调整谜题
+  4. 将验证通过的谜题放置到 OBR 场景中
+  5. 管理模板库（晋升/废弃）
+
+  注意：此面板仅在 DM 端可用。
+-->
+
+<script type="module">
+import OBR from 'https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3/+esm';
+
+const ENGINE_URL = 'http://127.0.0.1:7755';
+
+const PUZZLE_TYPES = [
+  { type: 'lore_slab',        emoji: '🏛️', name: '圣物石板',   desc: '理解神明传说 → 放入正确徽记' },
+  { type: 'multi_key',        emoji: '🗝️', name: '多钥之锁',   desc: '收集钥匙 → 找对钥匙和顺序' },
+  { type: 'chain_mechanism',  emoji: '⚙️', name: '连锁机关',   desc: '多人协调 → 分阶段触发机关' },
+  { type: 'riddle_lock',      emoji: '📜', name: '谜语之锁',   desc: '解谜语 → 指向物品/位置/行动' },
+  { type: 'rune_sequence',    emoji: '🔮', name: '符文序列',   desc: '观察线索 → 按序激活符文' },
+  { type: 'lever_logic',      emoji: '🎚️', name: '拉杆逻辑',   desc: '多开关 → 满足逻辑条件组' },
+  { type: 'coop_hold',        emoji: '👥', name: '协作按压',   desc: 'X人同时站在特定位置' },
+  { type: 'symbol_match',     emoji: '🔣', name: '符号匹配',   desc: '观察环境符号 → 面板重现' },
+  { type: 'false_lead',       emoji: '🪤', name: '识破谎言',   desc: '多线索中只有一个为真' },
+];
+
+/* ─── 渲染谜题类型按钮 ─── */
+function renderTypes() {
+  const container = document.getElementById('puzzle-types');
+  container.innerHTML = PUZZLE_TYPES.map(p => `
+    <button class="puzzle-type-btn" data-type="${p.type}">
+      <span class="emoji">${p.emoji}</span>
+      <span class="name">${p.name}</span>
+      <span class="desc">${p.desc}</span>
+    </button>
+  `).join('');
+
+  container.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const type = btn.dataset.type;
+      console.log('选中谜题类型:', type);
+      // TODO: 打开生成设置面板
+    });
+  });
+}
+
+/* ─── 初始化 ─── */
+OBR.onReady(async () => {
+  const role = await OBR.player.getRole();
+  if (role !== 'GM') {
+    document.body.innerHTML = '<div class="placeholder"><p>⚠️ 此面板仅供 DM 使用</p></div>';
+    return;
+  }
+  renderTypes();
+  // TODO: 检查谜题引擎连接状态
+});
+</script>
+
+</body>
+</html>
