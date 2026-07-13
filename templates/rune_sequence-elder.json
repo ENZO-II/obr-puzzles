@@ -7,12 +7,12 @@
   "dc": 14,
   "theme": {
     "flavor_name": "{location}的符文封印",
-    "description": "石壁上浮现出{rune_count}枚古老的符文，散发着微弱的{accent_color}光芒。它们围成一圈，似乎需要按某种顺序触碰……符文下方刻着一行小字：'{clue_text}'",
-    "ambient": "ancient_wall",
-    "difficulty_hint": "观察符文之间的连线——有些符文之间有光丝相连，有些则互相排斥。"
+    "description": "{desc_text}",
+    "ambient": "{bg}",
+    "difficulty_hint": "错误的顺序会吞噬光芒。观察每一枚符文与它邻居的关系——线索藏在它们的形状与元素之中。"
   },
   "narrative": {
-    "setup": "墙上{rune_count}枚符文依次闪烁了一下，然后黯淡下来。它们是：{rune_list}。石壁底部刻着一行古老的铭文：'{clue_text}'",
+    "setup": "{desc_text}",
     "twist": "每按错一次，符文的光芒就会更暗一分。当光芒完全熄灭时，封印将永远无法打开。",
     "reward_discovery": "墙角的壁画描绘了这些符文的正确序列——如果你能解读那段古老的史诗的话。"
   },
@@ -76,17 +76,17 @@
   "item_pool": [],
   "hints": [
     {
-      "text": "这{rune_count}枚符文对应着四种元素——火、水、风、土。古老的传统中，它们总是按照创世的顺序排列：先有光与热（火），然后水从虚空中凝聚，风与水共舞，最后大地从混沌中沉降。",
+      "text": "{dynamic_hint_0}",
       "reveal_condition": "skill_arcana_14",
       "cost": null
     },
     {
-      "text": "仔细观察——{rune_1_name}与{rune_4_name}的符文之间有一条若有若无的光丝相连，它们似乎是一头一尾。而{rune_2_name}和{rune_3_name}互相排斥——触碰其中一个时，另一个会微微颤抖。",
+      "text": "{first_last_hint}。而{mid_adjacent}。",
       "reveal_condition": "skill_history_13",
       "cost": null
     },
     {
-      "text": "石壁上的铭文不是装饰——'{clue_text}'——它是序列的钥匙。每个词对应一枚符文。",
+      "text": "石壁上的铭文不是装饰——'{dynamic_clue}'——它是序列的钥匙。每个词对应一枚符文的形状。",
       "reveal_condition": "attempt_3",
       "cost": "dim_light"
     },

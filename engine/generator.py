@@ -91,23 +91,53 @@ LOCATION_POOL = [
     "矮人锻炉", "龙穴", "深渊裂隙", "天空祭坛", "地底圣殿",
 ]
 
-CLUE_TEXTS = [
-    "先有光与热，水从虚空凝聚，风与水共舞，大地自混沌沉降",
-    "火焰燃起时，流水开始吟唱，风吹过水面，石头沉入寂静",
-    "太阳升起，雨水落下，风带来种子，土地孕育生命",
-    "锻造需要火焰，淬火需要流水，冷却需要清风，成品归于大地",
+# 场景氛围库——根据位置提供不同的材质、光影和背景氛围
+LOCATION_ATMOSPHERE = {
+    "石壁":     {"material": "粗粝的花岗岩", "light": "幽蓝荧光", "bg": "deep_stone"},
+    "神殿大门":  {"material": "大理石浮雕",   "light": "金色圣光", "bg": "temple_gate"},
+    "古代陵墓":  {"material": "覆满青苔的石板","light": "绿色磷火", "bg": "tomb_dark"},
+    "法师塔":    {"material": "黑曜石砖",     "light": "紫晶魔光", "bg": "tower_arcane"},
+    "精灵遗迹":  {"material": "月光白石材",   "light": "银色月辉", "bg": "elven_ruins"},
+    "矮人锻炉":  {"material": "青铜铸壁",     "light": "橙红火光", "bg": "forge_deep"},
+    "龙穴":      {"material": "熔岩冷却的玄武岩","light": "暗红脉光","bg": "dragon_lair"},
+    "深渊裂隙":  {"material": "虚空中的透明晶簇","light":"深紫虚空","bg": "void_abyss"},
+    "天空祭坛":  {"material": "漂浮的云石台座","light": "落日金辉", "bg": "sky_altar"},
+    "地底圣殿":  {"material": "地脉水晶簇",   "light": "靛蓝地光", "bg": "deep_temple"},
+}
+DEFAULT_ATMOSPHERE = {"material": "古老石板", "light": "微弱的魔法荧光", "bg": "ancient_stone"}
+
+# 符文描述模板——每种给出氛围 + 一个实际解谜线索
+RUNE_DESC_TEMPLATES = [
+    # 诗意 — 线索：第一个符文是什么
+    "{location}上，{rune_count}枚符文在{light}中围成一圈。它们的形状序列在诉说一个被遗忘的故事——其中最{rune_1_desc}的那枚，是序章。",
+    # 神秘 — 线索：元素顺序
+    "{material}表面流动着{accent_color}的脉络。{elements_list}——四种元素在此交汇。古老的传统中，元素的诞生有其先后。找到那个顺序，封印自解。",
+    # 学术 — 线索：之前的人留下的记录
+    "一位佚名奥术师在{material}上留下了笔记：'我试过以{rune_2_name}开头——错了。也试过{rune_4_name}开头——也错了。但我注意到，{rune_1_name}的形状与其它符文都不同——它是起点。'",
+    # 古老歌谣 — 线索：形状序列的节奏
+    "当地的一首童谣唱道：'{dynamic_clue}。'孩子们在{location}旁边跳边唱，他们不知道这首歌其实是开启封印的钥匙——正确的触碰顺序就藏在歌词里。",
+    # 矮人日志 — 线索：首尾关系
+    "{rune_1_name}是门，{rune_4_name}是窗。门开了才能看窗外，窗关了门也白开。一位矮人工匠如此刻在{location}的基座上。",
+    # 精灵挽歌 — 线索：形状的视觉暗示
+    "{rune_count}枚符文如{rune_count}颗星，洒在{material}的夜幕上。最亮的那颗（{rune_1_name}）永远最先出现在黄昏——然后其余的星星按它们的亮度依次出现。",
+    # 龙语碑文 — 线索：元素的直觉描述
+    "龙族以元素为母语。它们这样描述此处的封印：'始于最炽烈的渴望，终于最沉静的安息。'——这些符文用的不是龙语，但它们的元素会告诉你要触摸的顺序。",
+    # 疯法师手记 — 线索：失败者留下的正确提示
+    "前一位探索者在{location}旁留下了疯狂涂写的手记：'{rune_1_name}是第一位！{rune_4_name}是最后一位！中间两个我搞不清……但绝对不是{rune_2_name}挨着{rune_3_name}！'下面还画了密密麻麻的尝试记录，全是错的。",
 ]
 
 
 def _get_rune_knowledge(theme_hint: str) -> dict:
-    """根据 theme_hint 获取符文主题数据。"""
+    """根据 theme_hint 获取符文主题数据——场景、氛围、颜色。"""
     import random as _rnd
     location = theme_hint if theme_hint else _rnd.choice(LOCATION_POOL)
-    clue = _rnd.choice(CLUE_TEXTS)
+    atmo = LOCATION_ATMOSPHERE.get(location, DEFAULT_ATMOSPHERE)
     return {
         "location": location,
-        "clue_text": clue,
-        "accent_color": _rnd.choice(["蔚蓝", "翠绿", "金橙", "紫罗兰", "苍白"]),
+        "material": atmo["material"],
+        "light": atmo["light"],
+        "bg": atmo["bg"],
+        "accent_color": _rnd.choice(["蔚蓝", "翠绿", "金橙", "紫罗兰", "苍白", "琥珀", "银白", "深绯"]),
     }
 
 
@@ -155,7 +185,60 @@ def _generate_rune_solutions(slots: list, difficulty: str) -> list:
             }
         filled_slots.append(slot)
 
-    # 返回额外元数据供占位符使用
+    # 构建元素列表、形状序列等动态提示素材
+    elements_in_order = [r["element"] for r in pool]
+    shapes_in_order = [r["shape"] for r in pool]
+    elements_str = "、".join(elements_in_order)
+    first_element = elements_in_order[0] if elements_in_order else "?"
+    last_element = elements_in_order[-1] if elements_in_order else "?"
+
+    # 根据实际符文生成线索文本（用形状而非元素名）
+    shape_clues = {
+        "向上的三角形": "尖角指天",
+        "三道水平波纹": "水纹叠荡",
+        "逆时针漩涡": "漩涡回旋",
+        "层叠的正方形": "方中套方",
+        "十字放射线": "十字星芒",
+        "内凹的椭圆": "深瞳凹陷",
+        "分叉的藤蔓": "枝蔓分叉",
+        "倒置的三角": "倒三角垂",
+    }
+    shape_sequence = [shape_clues.get(s, s) for s in shapes_in_order]
+    dynamic_clue = " → ".join(shape_sequence)
+
+    # 生成关系性提示：第一和最后一枚有什么关联
+    first_rune = pool[0]
+    last_rune = pool[-1] if len(pool) > 1 else pool[0]
+    first_last_hint = (
+        f"第一枚符文（{first_rune['name']}）与最后一枚（{last_rune['name']}）"
+        f"形状互为镜像——一个{'外展' if '三角' in first_rune['shape'] or '放射' in first_rune['shape'] else '内收'}，"
+        f"一个{'内收' if '椭圆' in last_rune['shape'] or '倒置' in last_rune['shape'] else '外展'}"
+    ) if len(pool) >= 2 else ""
+
+    # 生成相邻关系提示
+    adjacent_relations = []
+    for i in range(len(pool) - 1):
+        a, b = pool[i], pool[i+1]
+        if a['element'] == b['element']:
+            adjacent_relations.append(f"{a['name']}与{b['name']}同属{a['element']}元素——它们相邻并非偶然")
+        else:
+            adjacent_relations.append(f"{a['name']}的{a['shape'][:2]}与{b['name']}的{b['shape'][:2]}形制迥异——变化正是线索")
+    # 取中间一对最有信息量的
+    mid_adjacent = adjacent_relations[len(adjacent_relations)//2] if adjacent_relations else ""
+
+    # 动态提示 0：谈论实际存在的元素
+    dynamic_hint_0 = (
+        f"这{rune_count}枚符文的元素分别是——{elements_str}。"
+        f"创世史诗中，{first_element}最先诞生，{last_element}最后降临。"
+        f"其他元素的顺序藏在石板上的{shapes_in_order[1][:2] if len(shapes_in_order) > 1 else '纹'}与{shapes_in_order[-2][:2] if len(shapes_in_order) > 2 else '刻'}之间……"
+    ) if len(pool) >= 3 else f"这{rune_count}枚符文的元素分别是——{elements_str}。"
+
+    # 动态提示 1：形状序列作为线索
+    dynamic_hint_1 = (
+        f"铭文中的图案不是装饰——{dynamic_clue}——它描绘了创世的过程。"
+        f"每个词对应一枚符文的形状。"
+    ) if dynamic_clue else ""
+
     meta = {
         "rune_count": rune_count,
         "rune_list": rune_list_str,
@@ -163,6 +246,15 @@ def _generate_rune_solutions(slots: list, difficulty: str) -> list:
         "rune_2_name": pool[1]["name"] if len(pool) > 1 else "?",
         "rune_3_name": pool[2]["name"] if len(pool) > 2 else "?",
         "rune_4_name": pool[3]["name"] if len(pool) > 3 else "?",
+        "rune_1_desc": pool[0]["desc"] if len(pool) > 0 else "?",
+        "dynamic_hint_0": dynamic_hint_0,
+        "dynamic_hint_1": dynamic_hint_1,
+        "dynamic_clue": dynamic_clue,
+        "first_last_hint": first_last_hint,
+        "mid_adjacent": mid_adjacent,
+        "elements_list": elements_str,
+        "lore_detail": pool[0]["desc"] if pool else "光芒",
+        "max_attempts": 5,  # 与模板默认值一致
     }
     return filled_slots, meta
 
@@ -252,12 +344,28 @@ def _fill_all_placeholders(instance_data: dict, theme_hint: str, extra_vars: dic
     item_pool = instance_data.get("item_pool", [])
     correct_items = [i for i in item_pool if i.get("correct_for")]
 
-    vars_dict = {
+    import random as _rnd2
+
+    # 合并所有已知变量（在填充 desc_template 前可用）
+    pre_vars = {
         "deity": theme_hint or "未知神祇",
         "holy_symbol": knowledge["holy_symbol"],
         "accent_color": knowledge.get("accent_color", rune_knowledge["accent_color"]),
         "location": rune_knowledge["location"],
-        "clue_text": rune_knowledge["clue_text"],
+        "material": rune_knowledge["material"],
+        "light": rune_knowledge["light"],
+        "bg": rune_knowledge["bg"],
+    }
+    if extra_vars:
+        pre_vars.update(extra_vars)
+
+    # 选一套描述模板并预填——避免二次嵌套
+    desc_template = _rnd2.choice(RUNE_DESC_TEMPLATES)
+    desc_text = _fill_placeholders(desc_template, pre_vars)
+
+    vars_dict = {
+        **pre_vars,
+        "desc_text": desc_text,
         "pool_size": len(item_pool),
         "correct_item_1": correct_items[0]["label"] if len(correct_items) > 0 else "???",
         "correct_item_2": correct_items[1]["label"] if len(correct_items) > 1 else "???",
@@ -353,23 +461,28 @@ def generate_puzzle(request: GenerateRequest) -> tuple[PuzzleInstance, str]:
     """
     all_templates = load_templates()
 
-    # 按匹配优先级排序：同类型 + 同难度 > 同类型 > 无匹配
-    verified = [t for t in all_templates if t.type == request.type
-                and t.difficulty == request.difficulty
-                and t.lifecycle.verified]
-    unverified = [t for t in all_templates if t.type == request.type
-                  and t.difficulty == request.difficulty
-                  and not t.lifecycle.verified]
+    # 匹配优先级：同类型+同难度 > 同类型+任意难度 > 无匹配
+    same_type = [t for t in all_templates if t.type == request.type]
+    verified_exact = [t for t in same_type if t.difficulty == request.difficulty and t.lifecycle.verified]
+    unverified_exact = [t for t in same_type if t.difficulty == request.difficulty and not t.lifecycle.verified]
+    verified_any = [t for t in same_type if t.lifecycle.verified]
+    unverified_any = [t for t in same_type if not t.lifecycle.verified]
 
     # 选择最佳模板
     chosen = None
     notes = ""
-    if verified:
-        chosen = verified[0]
+    if verified_exact:
+        chosen = verified_exact[0]
         notes = f"基于已验证模板 {chosen.id}"
-    elif unverified:
-        chosen = unverified[0]
+    elif unverified_exact:
+        chosen = unverified_exact[0]
         notes = f"基于未验证模板 {chosen.id} — 建议 DM 验证后使用"
+    elif verified_any:
+        chosen = verified_any[0]
+        notes = f"基于已验证模板 {chosen.id}（难度调整为 {request.difficulty.value}）"
+    elif unverified_any:
+        chosen = unverified_any[0]
+        notes = f"基于未验证模板 {chosen.id}（难度调整为 {request.difficulty.value}）— 建议 DM 验证"
 
     if chosen:
         instance = _instantiate_template(chosen, request)

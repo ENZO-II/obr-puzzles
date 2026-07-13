@@ -52,7 +52,7 @@ export async function loadPuzzle(puzzle, container) {
   // 根据类型分发到对应组件
   switch (puzzle.type) {
     case 'rune_sequence': {
-      const { renderRuneSequence } = await import('../puzzles/rune-sequence/rune-sequence.js');
+      const { renderRuneSequence } = await import('../puzzles/rune-sequence/rune-sequence.js?v=2');
       await renderRuneSequence(puzzle, container, callbacks);
       break;
     }

@@ -133,6 +133,36 @@ const STYLES = `
 }
 .attempt-mark.used { background: rgba(192,80,80,0.5); }
 .attempt-mark.current { background: #e2b04a; animation: rune-pulse 1.5s infinite; }
+/* 提示面板 */
+.hint-panel {
+  margin-top: 14px; position: relative; z-index: 1;
+  text-align: center;
+}
+.hint-trigger {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
+  color: rgba(255,255,255,0.4); cursor: pointer;
+  font-size: 0.72rem; font-family: inherit;
+  transition: all 0.25s;
+}
+.hint-trigger:hover {
+  border-color: rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.7);
+  background: rgba(255,255,255,0.06);
+}
+.hint-trigger .hint-count { color: #e2b04a; font-weight: 600; }
+.hint-list { margin-top: 8px; }
+.hint-item {
+  margin: 6px 0; padding: 8px 14px; border-radius: 10px;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+  font-size: 0.72rem; color: rgba(255,255,255,0.6); line-height: 1.5;
+  animation: hint-in 0.4s ease; text-align: left;
+}
+.hint-item.auto-reveal { border-color: rgba(192,80,80,0.2); background: rgba(192,80,80,0.05); }
+@keyframes hint-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
 /* 毛玻璃弹窗 —— fixed 定位，相对视口居中 */
 .rune-overlay {
   position: fixed; inset: 0; z-index: 9999;
@@ -222,12 +252,69 @@ export async function renderRuneSequence(puzzle, container, { onSolved, onFailed
           `<span class="attempt-mark${i === attempts ? ' current' : ''}" data-attempt="${i}"></span>`
         ).join('')}
       </div>
+      <div class="hint-panel" id="hint-panel">
+        <button class="hint-trigger" id="hint-trigger">
+          🔍 寻求线索 <span class="hint-count">(${puzzle.hints?.length || 0})</span>
+        </button>
+        <div class="hint-list" id="hint-list"></div>
+      </div>
     </div>
   `;
 
   const circle = container.querySelector('#rune-circle');
   const stars = container.querySelectorAll('.constellation-dot');
   const marks = container.querySelectorAll('.attempt-mark');
+  const hintList = container.querySelector('#hint-list');
+  const hintTrigger = container.querySelector('#hint-trigger');
+
+  // 提示状态
+  const hints = puzzle.hints || [];
+  let revealedHints = 0;
+
+  // 手动点击揭示下一条提示
+  hintTrigger.addEventListener('click', () => revealNextHint('manual'));
+
+  // 自动揭示尝试次数触发的提示
+  function checkAttemptHints() {
+    for (const h of hints) {
+      const cond = h.reveal_condition || '';
+      const match = cond.match(/^attempt_(\d+)$/);
+      if (match && attempts >= parseInt(match[1])) {
+        const idx = hints.indexOf(h);
+        if (idx >= revealedHints) {
+          revealHint(idx, 'auto');
+        }
+      }
+    }
+  }
+
+  function revealNextHint(source) {
+    if (revealedHints >= hints.length) {
+      hintTrigger.textContent = '✨ 线索已耗尽';
+      hintTrigger.disabled = true;
+      return;
+    }
+    revealHint(revealedHints, source);
+  }
+
+  function revealHint(idx, source) {
+    if (idx >= hints.length) return;
+    const h = hints[idx];
+    const el = document.createElement('div');
+    el.className = 'hint-item' + (source === 'auto' ? ' auto-reveal' : '');
+    el.textContent = h.text;
+    hintList.appendChild(el);
+    revealedHints = Math.max(revealedHints, idx + 1);
+
+    // 更新按钮文字
+    const remaining = hints.length - revealedHints;
+    if (remaining > 0) {
+      hintTrigger.innerHTML = `🔍 寻求线索 <span class="hint-count">(${remaining})</span>`;
+    } else {
+      hintTrigger.textContent = '✨ 线索已耗尽';
+      hintTrigger.disabled = true;
+    }
+  }
 
   // 渲染符文按钮（按打乱的顺序）
   displayOrder.forEach((slotIdx) => {
@@ -280,6 +367,7 @@ export async function renderRuneSequence(puzzle, container, { onSolved, onFailed
       btn.classList.add('wrong');
       attempts++;
       updateAttemptMarks();
+      checkAttemptHints();
 
       broadcastFn?.('slot-update', { puzzleId: puzzle.id, step: currentStep, slotId: slot.id, correct: false });
 
